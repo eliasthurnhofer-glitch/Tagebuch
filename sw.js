@@ -1,20 +1,20 @@
 // Service Worker: macht die App offline-fähig.
-// WICHTIG: Bei jeder Änderung an der App VERSION erhöhen (gleich wie APP_VERSION in js/store.js),
+// WICHTIG: Bei jeder Änderung an der App VERSION erhöhen (gleich wie APP_VERSION in store.js),
 // sonst bekommt das Handy die neue Version nicht.
 // Der Service Worker fasst die Tagebuch-Daten (IndexedDB) nie an.
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const CACHE = `tagebuch-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './js/boot.js',
-  './js/app.js',
-  './js/store.js',
+  './boot.js',
+  './app.js',
+  './store.js',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {

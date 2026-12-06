@@ -7,7 +7,7 @@
 //  - Export/Import als (optional verschlüsselte) Backup-Datei
 // =====================================================================
 
-export const APP_VERSION = '1.0.1';    // bei jeder Änderung erhöhen (auch in sw.js!)
+export const APP_VERSION = '1.0.2';    // bei jeder Änderung erhöhen (auch in sw.js!)
 export const SCHEMA_VERSION = 1;        // nur erhöhen, wenn sich die Datenstruktur ändert
 
 const DB_NAME = 'tagebuch';

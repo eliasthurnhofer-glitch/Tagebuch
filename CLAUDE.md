@@ -1,14 +1,16 @@
 # Tagebuch-PWA – Regeln für Änderungen
 
 Privates Tagebuch als PWA für iPhone (Home-Bildschirm-App). Reines HTML/CSS/JS ohne Build-Schritt
-und ohne externe Abhängigkeiten. Gehostet als statische Seite (GitHub Pages).
+und ohne externe Abhängigkeiten. **Alle Dateien liegen flach im Hauptordner (keine Unterordner)**, weil der GitHub-Web-Upload Ordner verliert. Gehostet als statische Seite (GitHub Pages).
 Die Daten liegen ausschließlich lokal in IndexedDB. **Oberstes Ziel: niemals Nutzerdaten verlieren.**
 
 ## Dateien
 - `index.html`: Grundgerüst + Content-Security-Policy (`connect-src 'self'`: keine Daten nach außen)
 - `styles.css`: Gestaltung (helles/dunkles Farbschema über CSS-Variablen)
-- `js/store.js`: Datenschicht: IndexedDB, Standard-Einstellungen, **Migrationen**, Sicherungspunkte, Backup-Verschlüsselung
-- `js/app.js`: Oberfläche: Ansichten Heute / Rückblick / Einstellungen, Backup-/Import-Abläufe
+- `store.js`: Datenschicht: IndexedDB, Standard-Einstellungen, **Migrationen**, Sicherungspunkte, Backup-Verschlüsselung
+- `app.js`: Oberfläche: Ansichten Heute / Rückblick / Einstellungen, Backup-/Import-Abläufe
+- `boot.js`: klassisches Startskript, zeigt Fehler, falls die App gar nicht laden kann
+- `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: App-Symbole
 - `sw.js`: Service Worker (Offline-Cache der App-Dateien, fasst Daten nie an)
 
 ## Datenmodell (Schema 1)

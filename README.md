@@ -7,7 +7,7 @@ Die App kann technisch nichts an fremde Server schicken (Sicherheitsregel in `in
 
 1. Auf **github.com** ein kostenloses Konto anlegen (falls noch keins da ist).
 2. Oben rechts **+ → New repository**. Name: `tagebuch`. Sichtbarkeit: **Public** (für das kostenlose Pages nötig; öffentlich ist nur der Code, nie deine Einträge). Dann **Create repository**.
-3. Auf der neuen Seite: **uploading an existing file** anklicken. Den **Inhalt** des entpackten Ordners hineinziehen, also `index.html`, `styles.css`, `sw.js`, `manifest.webmanifest`, `README.md`, `CLAUDE.md` und die Ordner `js` und `icons`. Dann **Commit changes**.
+3. Auf der neuen Seite: **uploading an existing file** anklicken. **Alle 12 Dateien** aus dem entpackten Ordner markieren und hineinziehen (es gibt keine Unterordner). Dann **Commit changes**.
 4. Im Repository: **Settings → Pages**. Bei *Source*: **Deploy from a branch**, Branch **main**, Ordner **/ (root)**, dann **Save**.
 5. Nach 1–2 Minuten steht dort deine Adresse, z. B. `https://DEINNAME.github.io/tagebuch/`.
 
@@ -34,5 +34,5 @@ Die App kann technisch nichts an fremde Server schicken (Sicherheitsregel in `in
 
 1. Mit Claude die Änderung bauen lassen (siehe `CLAUDE.md`).
 2. Vorher in der App ein Backup machen.
-3. Die geänderten Dateien auf GitHub hochladen (gleiche Stelle, „Add file → Upload files“, überschreibt die alten).
+3. Die geänderten Dateien auf GitHub hochladen (gleiche Stelle, „Add file → Upload files“, überschreibt die alten). Alle Dateien liegen direkt im Hauptordner.
 4. Die App auf dem iPhone öffnen. Es erscheint „Neue Version verfügbar → Aktualisieren“. Deine Daten bleiben dabei unberührt.
