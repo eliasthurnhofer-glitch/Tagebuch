@@ -7,7 +7,7 @@
 //  - Export/Import als (optional verschlüsselte) Backup-Datei
 // =====================================================================
 
-export const APP_VERSION = '1.0.0';     // bei jeder Änderung erhöhen (auch in sw.js!)
+export const APP_VERSION = '1.0.1';    // bei jeder Änderung erhöhen (auch in sw.js!)
 export const SCHEMA_VERSION = 1;        // nur erhöhen, wenn sich die Datenstruktur ändert
 
 const DB_NAME = 'tagebuch';
@@ -134,7 +134,11 @@ function tx(stores, mode, fn) {
 }
 
 async function openDB() {
+  if (!('indexedDB' in self) || !self.indexedDB) throw new Error('Dieser Browser stellt keinen Datenspeicher (IndexedDB) bereit.');
   return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Der Datenspeicher antwortet nicht (Zeitüberschreitung). Bitte App komplett schließen (hochwischen) und neu öffnen.')), 8000);
+    const done = (fn) => (x) => { clearTimeout(timer); fn(x); };
+    resolve = done(resolve); reject = done(reject);
     const r = indexedDB.open(DB_NAME, DB_VERSION);
     r.onupgradeneeded = () => {
       const d = r.result;
@@ -202,9 +206,10 @@ export const store = {
   // ---------- Speicher dauerhaft anfordern ----------
   async requestPersistence() {
     if (!navigator.storage?.persist) return null;
+    const withTimeout = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), 2000))]);
     try {
-      if (await navigator.storage.persisted()) return true;
-      return await navigator.storage.persist();
+      if (await withTimeout(navigator.storage.persisted())) return true;
+      return await withTimeout(navigator.storage.persist());
     } catch { return null; }
   },
   async estimate() {

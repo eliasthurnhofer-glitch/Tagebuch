@@ -3,6 +3,7 @@
 //  Ansichten: Heute · Rückblick · Einstellungen
 // =====================================================================
 import { store, APP_VERSION, SCHEMA_VERSION, encryptBackup, decryptBackup } from './store.js';
+window.__tagebuchReady = true; // ab hier übernimmt die App die Fehleranzeige (siehe boot.js)
 
 // ---------------------------------------------------------------------
 //  Hilfsfunktionen
@@ -780,11 +781,25 @@ function registerSW() {
   }).catch(() => {});
 }
 
+// Statt endlos „Lade …“: jeden Fehler sichtbar machen (zum Weitergeben an Claude)
+let started = false;
+function fatal(err, where) {
+  const msg = `${where}: ${err?.name || 'Fehler'}: ${err?.message || err}\n${(err?.stack || '').split('\n').slice(0, 4).join('\n')}\nApp ${APP_VERSION} · ${navigator.userAgent}`;
+  const box = h('div', { class: 'card fatal' },
+    h('h2', null, '⚠️ Da ist etwas schiefgelaufen'),
+    h('p', null, 'Deine gespeicherten Daten sind davon nicht betroffen. Schick Claude einen Screenshot dieser Meldung.'),
+    h('pre', null, msg),
+    h('button', { class: 'btn primary', onclick: () => location.reload() }, 'Neu laden'));
+  if (!started) $('#main').replaceChildren(box); else $('#main').prepend(box);
+}
+window.addEventListener('error', (e) => fatal(e.error || e.message, 'Fehler'));
+window.addEventListener('unhandledrejection', (e) => fatal(e.reason, 'Fehler (async)'));
+
 async function start() {
   try {
     await store.init();
   } catch (e) {
-    $('#main').replaceChildren(h('div', { class: 'card' }, h('h2', null, 'Fehler beim Öffnen der Daten'), h('p', null, e.message)));
+    fatal(e, 'Datenspeicher öffnen');
     return;
   }
   state.persisted = await store.requestPersistence();
@@ -807,7 +822,8 @@ async function start() {
   state.lastSeenDay = todayKey();
 
   render();
+  started = true;
   registerSW();
 }
 
-start();
+start().catch((e) => fatal(e, 'Start'));
