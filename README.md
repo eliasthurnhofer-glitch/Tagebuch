@@ -26,9 +26,10 @@ Die App kann technisch nichts an fremde Server schicken (Sicherheitsregel in `in
 
 ## 4. Tägliche Gewohnheit
 
-- **Erinnerungen-App:** neue Erinnerung „Tagebuch ✍️“, täglich z. B. 21:30.
+- **Erinnerungen-App:** neue Erinnerung „Tagebuch ✍️“, täglich z. B. 21:30 – und eine für Sonntagabend „Wochenrückblick 📅“.
 - **Diktieren:** ins Textfeld tippen und dann auf das 🎤 unten rechts auf der Tastatur.
-- **Schnell-Modus** (30 Sek.: Bewertungen + Highlight) für müde Tage, **Ausführlich** für alles andere.
+- **Schnell-Modus** (~60 Sek.: Zustand, Schlaf, Gewohnheiten, Highlight) für müde Tage, **Ausführlich** für Reflexion, Lebensbereiche, Vorsatz für morgen und Tags.
+- **Sonntags** erinnert dich die App an den Wochenrückblick, am Monatsende an „Der Monat in einem Satz“.
 
 ## 5. Updates / neue Funktionen
 

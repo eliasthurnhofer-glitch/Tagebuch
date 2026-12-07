@@ -2,7 +2,7 @@
 // WICHTIG: Bei jeder Änderung an der App VERSION erhöhen (gleich wie APP_VERSION in store.js),
 // sonst bekommt das Handy die neue Version nicht.
 // Der Service Worker fasst die Tagebuch-Daten (IndexedDB) nie an.
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const CACHE = `tagebuch-${VERSION}`;
 const ASSETS = [
   './',

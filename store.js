@@ -7,36 +7,50 @@
 //  - Export/Import als (optional verschlüsselte) Backup-Datei
 // =====================================================================
 
-export const APP_VERSION = '1.0.2';    // bei jeder Änderung erhöhen (auch in sw.js!)
-export const SCHEMA_VERSION = 1;        // nur erhöhen, wenn sich die Datenstruktur ändert
+export const APP_VERSION = '1.1.0';     // bei jeder Änderung erhöhen (auch in sw.js!)
+export const SCHEMA_VERSION = 2;        // nur erhöhen, wenn sich die Datenstruktur ändert
 
 const DB_NAME = 'tagebuch';
-const DB_VERSION = 1;                   // IndexedDB-Struktur (Stores), selten ändern
+const DB_VERSION = 2;                   // IndexedDB-Struktur (Stores), selten ändern
 const MAX_SNAPSHOTS = 30;
 const PBKDF2_ITERATIONS = 600000;
 
 // ---------------------------------------------------------------------
 //  Standard-Einstellungen. Alles, was du später anpassen willst
-//  (Kategorien, Textfelder, Sportarten, Fragen), ist DATEN, kein Code.
+//  (Kategorien, Gewohnheiten, Textfelder, Sportarten, Fragen), ist DATEN.
 //  IDs sind dauerhaft – Bezeichnungen dürfen sich jederzeit ändern.
+//  categories.group: 'state' = täglicher Zustand, 'area' = Lebensbereich
 // ---------------------------------------------------------------------
 export function defaultSettings() {
   return {
     categories: [
-      { id: 'tag',        label: 'Tag insgesamt',      emoji: '✨' },
-      { id: 'arbeit',     label: 'Arbeit',             emoji: '💼' },
-      { id: 'uni',        label: 'Uni',                emoji: '🎓' },
-      { id: 'beziehung',  label: 'Beziehung',          emoji: '❤️' },
-      { id: 'freunde',    label: 'Freundschaft',       emoji: '🤝' },
-      { id: 'familie',    label: 'Familie',            emoji: '🏡' },
-      { id: 'pflichten',  label: 'Sonstige Pflichten', emoji: '📋' },
-      { id: 'sport',      label: 'Sport',              emoji: '🏃' },
+      { id: 'tag',        label: 'Stimmung',        emoji: '🙂', group: 'state' },
+      { id: 'energie',    label: 'Energie',         emoji: '⚡', group: 'state' },
+      { id: 'schlafq',    label: 'Schlafqualität',  emoji: '😴', group: 'state' },
+      { id: 'ruhe',       label: 'Gelassenheit',    emoji: '🧘', group: 'state', hint: '5 = entspannt · 1 = sehr gestresst' },
+      { id: 'arbeit',     label: 'Arbeit',          emoji: '💼', group: 'area' },
+      { id: 'uni',        label: 'Uni',             emoji: '🎓', group: 'area' },
+      { id: 'beziehung',  label: 'Beziehung',       emoji: '❤️', group: 'area' },
+      { id: 'freunde',    label: 'Freundschaft',    emoji: '🤝', group: 'area' },
+      { id: 'familie',    label: 'Familie',         emoji: '🏡', group: 'area' },
+      { id: 'gesundheit', label: 'Gesundheit',      emoji: '🌿', group: 'area' },
+    ],
+    habits: [
+      { id: 'draussen',  label: 'Draußen gewesen',          emoji: '🌳' },
+      { id: 'lesen',     label: 'Gelesen',                  emoji: '📖' },
+      { id: 'handyfrei', label: 'Kein Handy vorm Schlafen', emoji: '📵' },
+      { id: 'metime',    label: 'Zeit für mich',            emoji: '☕' },
+    ],
+    numbers: [
+      { id: 'schlafh', label: 'Schlaf letzte Nacht', emoji: '🛏️', unit: 'h', step: 0.5, start: 7, min: 0, max: 16 },
     ],
     fields: [
       { id: 'highlight', label: 'Highlight des Tages', hint: 'Ein Moment, ein Gedanke – was hat dich heute bewegt?', quick: true },
-      { id: 'gut',       label: 'Was lief gut?',              hint: '' },
+      { id: 'gut',       label: 'Was lief gut / was nehme ich mit?', hint: '' },
       { id: 'schlecht',  label: 'Was lief nicht so gut?',     hint: '' },
       { id: 'besser',    label: 'Was willst du besser machen?', hint: '' },
+      { id: 'dankbar',   label: 'Dankbar für …',              hint: 'Auch Kleinigkeiten zählen' },
+      { id: 'morgen',    label: 'Morgen will ich …',          hint: 'Ein kleiner Vorsatz – morgen fragt dich die App danach', intention: true },
       { id: 'frei',      label: 'Freie Gedanken', hint: 'Erzähl einfach drauflos – Tipp: Mikrofon auf der Tastatur zum Diktieren', big: true },
     ],
     sportTypes: [
@@ -49,10 +63,11 @@ export function defaultSettings() {
       { id: 'gehen',    label: 'Spazieren / Wandern' },
       { id: 'sonst',    label: 'Sonstiges' },
     ],
+    tagSuggestions: ['Uni', 'Prüfung', 'Wochenende', 'Urlaub', 'Reise', 'krank', 'Party', 'Familie besucht'],
     prompts: [
       'Wofür bist du heute dankbar?',
       'Was hat dich heute zum Lachen gebracht?',
-      'Welcher Moment heute würdest du gern nochmal erleben?',
+      'Welchen Moment von heute würdest du gern nochmal erleben?',
       'Was hat dich heute Energie gekostet – und was hat dir welche gegeben?',
       'Mit wem hast du heute gern Zeit verbracht?',
       'Worauf bist du heute ein bisschen stolz?',
@@ -71,16 +86,53 @@ export function defaultSettings() {
 //  MIGRATIONEN
 //  Wenn sich die Datenstruktur ändert: SCHEMA_VERSION erhöhen und hier
 //  eine Funktion eintragen, die die Daten von Version n-1 auf n bringt.
-//  Migrationen arbeiten auf dem kompletten Datenobjekt { settings, entries }
-//  und dürfen NIE Daten wegwerfen, die sie nicht verstehen.
+//  Migrationen arbeiten auf dem kompletten Datenobjekt
+//  { settings, entries, periods } und dürfen NIE Daten wegwerfen.
 //  Vor jeder Migration wird automatisch ein Sicherungspunkt angelegt.
 // =====================================================================
 const MIGRATIONS = {
-  // Beispiel für die Zukunft:
-  // 2: (data) => {
-  //   for (const e of data.entries) e.energie ??= null;
-  //   return data;
-  // },
+  // Schema 2: Zustand vs. Lebensbereiche, Gewohnheiten, Zahlen, Tags,
+  // Vorsatz für morgen, Wochen-/Monatsrückblicke (periods).
+  // Einträge bleiben unverändert – nur die Einstellungen werden ergänzt.
+  2: (data) => {
+    const d = defaultSettings();
+    const s = data.settings && typeof data.settings === 'object' ? data.settings : {};
+    const cats = Array.isArray(s.categories) ? s.categories : [];
+    for (const c of cats) {
+      if (c.group) continue;
+      if (c.id === 'tag') {
+        c.group = 'state';
+        if (c.label === 'Tag insgesamt') { c.label = 'Stimmung'; c.emoji = '🙂'; }
+      } else {
+        c.group = 'area';
+      }
+      // alte Standard-Kategorien, die jetzt anders abgebildet werden, nur AUSBLENDEN (Daten bleiben)
+      if ((c.id === 'pflichten' && c.label === 'Sonstige Pflichten') || (c.id === 'sport' && c.label === 'Sport')) c.archived = true;
+    }
+    const ids = new Set(cats.map((c) => c.id));
+    const newStates = d.categories.filter((c) => c.group === 'state' && !ids.has(c.id));
+    const tagIdx = cats.findIndex((c) => c.id === 'tag');
+    cats.splice(tagIdx >= 0 ? tagIdx + 1 : 0, 0, ...newStates);
+    for (const c of d.categories) if (c.group === 'area' && !ids.has(c.id)) cats.push(c);
+    s.categories = cats;
+
+    const fields = Array.isArray(s.fields) ? s.fields : d.fields;
+    const gut = fields.find((f) => f.id === 'gut');
+    if (gut && gut.label === 'Was lief gut?') gut.label = 'Was lief gut / was nehme ich mit?';
+    const fids = new Set(fields.map((f) => f.id));
+    for (const f of d.fields) {
+      if (fids.has(f.id)) continue;
+      const freiIdx = fields.findIndex((x) => x.id === 'frei');
+      fields.splice(freiIdx >= 0 ? freiIdx : fields.length, 0, f);
+    }
+    s.fields = fields;
+    if (!Array.isArray(s.habits)) s.habits = d.habits;
+    if (!Array.isArray(s.numbers)) s.numbers = d.numbers;
+    if (!Array.isArray(s.tagSuggestions)) s.tagSuggestions = d.tagSuggestions;
+    data.settings = s;
+    if (!Array.isArray(data.periods)) data.periods = [];
+    return data;
+  },
 };
 
 export function migrateData(data) {
@@ -96,6 +148,7 @@ export function migrateData(data) {
     data.schemaVersion = v;
   }
   data.settings = normalizeSettings(data.settings);
+  if (!Array.isArray(data.periods)) data.periods = [];
   return data;
 }
 
@@ -103,9 +156,10 @@ export function migrateData(data) {
 export function normalizeSettings(s) {
   const d = defaultSettings();
   s = s && typeof s === 'object' ? s : {};
-  for (const key of ['categories', 'fields', 'sportTypes', 'prompts']) {
+  for (const key of ['categories', 'habits', 'numbers', 'fields', 'sportTypes', 'tagSuggestions', 'prompts']) {
     if (!Array.isArray(s[key])) s[key] = d[key];
   }
+  for (const c of s.categories) if (!c.group) c.group = 'area';
   s.ui = { ...d.ui, ...(s.ui || {}) };
   return s;
 }
@@ -145,6 +199,7 @@ async function openDB() {
       if (!d.objectStoreNames.contains('entries')) d.createObjectStore('entries', { keyPath: 'date' });
       if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv', { keyPath: 'key' });
       if (!d.objectStoreNames.contains('snapshots')) d.createObjectStore('snapshots', { keyPath: 'id', autoIncrement: true });
+      if (!d.objectStoreNames.contains('periods')) d.createObjectStore('periods', { keyPath: 'id' });
     };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
@@ -180,6 +235,8 @@ export const store = {
 
   async init() {
     db = await openDB();
+    // Falls eine andere (neuere) Version der App die Datenbank aktualisieren will
+    db.onversionchange = () => { db.close(); location.reload(); };
     const s = await getOne('kv', 'settings');
     const m = await getOne('kv', 'meta');
     const now = new Date().toISOString();
@@ -187,6 +244,7 @@ export const store = {
 
     if (!s) {
       this.settings = defaultSettings();
+      this.meta.schemaVersion = SCHEMA_VERSION;
       await this.saveSettings();
       await this.saveMeta();
     } else {
@@ -223,6 +281,12 @@ export const store = {
   putEntry: (entry) => putOne('entries', entry),
   deleteEntry: (date) => delOne('entries', date),
 
+  // ---------- Wochen-/Monatsrückblicke (id: 'W:2026-12-07' = Montag, 'M:2026-12') ----------
+  getPeriod: (id) => getOne('periods', id),
+  allPeriods: () => getAll('periods'),
+  putPeriod: (rec) => putOne('periods', rec),
+  deletePeriod: (id) => delOne('periods', id),
+
   // ---------- Einstellungen & Meta ----------
   saveSettings() { return putOne('kv', { key: 'settings', value: this.settings }); },
   saveMeta() { return putOne('kv', { key: 'meta', value: this.meta }); },
@@ -231,6 +295,9 @@ export const store = {
   async exportData() {
     const entries = await getAll('entries');
     entries.sort((a, b) => a.date.localeCompare(b.date));
+    let periods = [];
+    try { periods = await getAll('periods'); } catch { /* ältere DB ohne periods */ }
+    periods.sort((a, b) => a.id.localeCompare(b.id));
     return {
       format: 'tagebuch-backup',
       formatVersion: 1,
@@ -240,6 +307,7 @@ export const store = {
       meta: { createdAt: this.meta.createdAt },
       settings: this.settings,
       entries,
+      periods,
     };
   },
 
@@ -251,10 +319,13 @@ export const store = {
       createdAt: data.meta?.createdAt || this.meta.createdAt,
     };
     if (!keepBackupInfo) meta.lastBackupAt = null;
-    await tx(['entries', 'kv'], 'readwrite', (t) => {
+    await tx(['entries', 'kv', 'periods'], 'readwrite', (t) => {
       const es = t.objectStore('entries');
       es.clear();
       for (const e of data.entries || []) if (e && typeof e.date === 'string') es.put(e);
+      const ps = t.objectStore('periods');
+      ps.clear();
+      for (const p of data.periods || []) if (p && typeof p.id === 'string') ps.put(p);
       t.objectStore('kv').put({ key: 'settings', value: data.settings });
       t.objectStore('kv').put({ key: 'meta', value: meta });
     });
@@ -263,30 +334,36 @@ export const store = {
   },
 
   // Führt importierte Daten mit den vorhandenen zusammen.
-  // Pro Tag gewinnt die zuletzt geänderte Version. Einstellungen werden vereinigt.
+  // Pro Tag/Woche/Monat gewinnt die zuletzt geänderte Version. Einstellungen werden vereinigt.
   async mergeIn(data) {
-    const current = await getAll('entries');
-    const byDate = new Map(current.map((e) => [e.date, e]));
-    let added = 0, updated = 0;
-    const toWrite = [];
-    for (const e of data.entries || []) {
-      if (!e || typeof e.date !== 'string') continue;
-      const mine = byDate.get(e.date);
-      if (!mine) { toWrite.push(e); added++; }
-      else if ((e.updatedAt || '') > (mine.updatedAt || '')) { toWrite.push(e); updated++; }
-    }
+    const newer = (a, b) => (a.updatedAt || '') > (b.updatedAt || '');
+    const pick = (incoming, current, keyName) => {
+      const byKey = new Map(current.map((x) => [x[keyName], x]));
+      const out = []; let added = 0, updated = 0;
+      for (const x of incoming || []) {
+        if (!x || typeof x[keyName] !== 'string') continue;
+        const mine = byKey.get(x[keyName]);
+        if (!mine) { out.push(x); added++; } else if (newer(x, mine)) { out.push(x); updated++; }
+      }
+      return { out, added, updated };
+    };
+    const e = pick(data.entries, await getAll('entries'), 'date');
+    const p = pick(data.periods, await getAll('periods'), 'id');
     const s = this.settings;
-    for (const key of ['categories', 'fields', 'sportTypes']) {
+    for (const key of ['categories', 'habits', 'numbers', 'fields', 'sportTypes']) {
       const ids = new Set(s[key].map((x) => x.id));
       for (const item of data.settings?.[key] || []) if (item?.id && !ids.has(item.id)) s[key].push(item);
     }
-    const prompts = new Set(s.prompts);
-    for (const p of data.settings?.prompts || []) if (!prompts.has(p)) s.prompts.push(p);
-    await tx(['entries', 'kv'], 'readwrite', (t) => {
-      for (const e of toWrite) t.objectStore('entries').put(e);
+    for (const key of ['prompts', 'tagSuggestions']) {
+      const have = new Set(s[key]);
+      for (const x of data.settings?.[key] || []) if (!have.has(x)) s[key].push(x);
+    }
+    await tx(['entries', 'kv', 'periods'], 'readwrite', (t) => {
+      for (const x of e.out) t.objectStore('entries').put(x);
+      for (const x of p.out) t.objectStore('periods').put(x);
       t.objectStore('kv').put({ key: 'settings', value: s });
     });
-    return { added, updated };
+    return { added: e.added, updated: e.updated + p.added + p.updated };
   },
 
   // ---------- Sicherungspunkte im Gerät ----------

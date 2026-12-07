@@ -133,9 +133,9 @@ h3 { font: 600 20px/1.2 var(--serif); margin: 0 0 10px; }
 .rate-label { display: flex; align-items: center; gap: 8px; font-size: 15px; min-width: 0; }
 .rate-label .emoji { width: 22px; text-align: center; flex: none; }
 .rate-label { overflow-wrap: anywhere; hyphens: auto; }
-.rates { display: flex; gap: 4px; flex: none; }
+.rates { display: flex; gap: 3px; flex: none; }
 .rate {
-  width: 35px; height: 35px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg);
+  width: 33px; height: 33px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg);
   font-weight: 700; font-size: 15px; color: var(--muted); padding: 0; transition: transform .12s, background .12s;
 }
 .rate.on { color: #fff; border-color: transparent; transform: scale(1.08); }
@@ -245,3 +245,42 @@ mark { background: color-mix(in srgb, var(--r3) 55%, transparent); color: inheri
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.error { background: var(--bad); color: #fff; }
+
+/* ================= Version 1.1 ================= */
+.rate.na { font-size: 16px; border-style: dashed; }
+.rate.na.on { background: var(--muted); color: var(--card); border-style: solid; }
+.rate-hint { display: block; font-size: 11px; color: var(--muted); line-height: 1.2; }
+.segmented.five button { padding: 8px 2px; font-size: 13px; }
+.tight { margin: -6px 0 6px; }
+.banner.accent { background: color-mix(in srgb, var(--accent) 14%, var(--card)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.chip.habit { padding: 9px 13px; }
+.chip.habit.on { background: var(--r5); border-color: var(--r5); color: #fff; }
+.tag-input { width: 100%; margin-top: 10px; border: 1px dashed var(--line); background: var(--bg); border-radius: 12px; padding: 9px 12px; font-size: 16px; outline: none; }
+.tag-input:focus { border-color: var(--accent); border-style: solid; }
+.intention { display: block; background: color-mix(in srgb, var(--r3) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--r3) 45%, var(--line)); border-radius: 16px; padding: 12px 14px; margin: 10px 0; }
+.int-text { margin: 4px 0 2px; font: italic 17px/1.35 var(--serif); }
+.review-form h4 { font: 600 15px var(--serif); margin: 14px 0 6px; display: flex; align-items: baseline; gap: 8px; }
+.review-form h4:first-of-type { margin-top: 0; }
+.pick { display: flex; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 6px 0; font-family: var(--serif); }
+.pick.on { border-color: var(--r3); background: color-mix(in srgb, var(--r3) 18%, var(--card)); }
+.pick-star { font-size: 20px; color: var(--r3); line-height: 1.1; flex: none; }
+.pick .hl-date { font-family: var(--sans); }
+.yp { display: grid; grid-template-columns: 26px repeat(31, 1fr); gap: 2px; align-items: center; }
+.yp-m { font-size: 10px; color: var(--muted); font-weight: 600; }
+.yp-d { aspect-ratio: 1; border-radius: 2px; border: 0; padding: 0; background: var(--soft); min-width: 0; }
+.yp-d.future { opacity: .35; }
+.yp-d.r1 { background: var(--r1); } .yp-d.r2 { background: var(--r2); } .yp-d.r3 { background: var(--r3); } .yp-d.r4 { background: var(--r4); } .yp-d.r5 { background: var(--r5); }
+.month-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 150px; }
+.mb-bar { width: 100%; background: var(--accent); border-radius: 6px; }
+.mb-bar.r1 { background: var(--r1); } .mb-bar.r2 { background: var(--r2); } .mb-bar.r3 { background: var(--r3); } .mb-bar.r4 { background: var(--r4); } .mb-bar.r5 { background: var(--r5); }
+.insight { border-top: 1px solid var(--line); padding: 10px 0; }
+.insight:first-of-type { border-top: 0; }
+.insight p { margin: 0 0 6px; font-size: 15px; }
+.insight-meta { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.settings select.group-in { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 15px; }
+.edit-inline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.edit-inline label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.settings .edit-inline input { padding: 7px 8px; font-size: 15px; }
+.tagfilter { margin: 8px 0 0; padding: 0 0 4px; }
+.num-row .stepper input { width: 56px; }
